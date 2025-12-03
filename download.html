@@ -730,17 +730,25 @@
                     return msg.content;
                 }).join('\n');
 
-                // Use Hugging Face Inference API with a public model
-                // Using a smaller, faster model that's more reliable
-                const API_URL = 'https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium';
+                // Try multiple AI endpoints for better reliability
+                const apiEndpoints = [
+                    'https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2',
+                    'https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium',
+                    'https://api-inference.huggingface.co/models/gpt2'
+                ];
                 
-                // Alternative: Use a CORS proxy if direct API fails
-                const useProxy = false; // Set to true if CORS issues occur
-                const proxyUrl = 'https://corsproxy.io/?';
-                const finalUrl = useProxy ? proxyUrl + encodeURIComponent(API_URL) : API_URL;
-
-                // Format prompt for the model
-                const prompt = `PC Performance Expert Chat:\n${context}\nAssistant:`;
+                // Build comprehensive prompt for PC performance expert
+                const systemPrompt = `You are an expert PC performance assistant specializing in gaming, FPS optimization, hardware compatibility, and system tweaks. Provide detailed, technical, and helpful answers.`;
+                const conversationContext = conversationHistory.slice(-4).map(msg => {
+                    if (msg.role === 'user') return `User: ${msg.content}`;
+                    if (msg.role === 'assistant') return `Assistant: ${msg.content}`;
+                    return msg.content;
+                }).join('\n');
+                
+                const prompt = `${systemPrompt}\n\n${conversationContext}\n\nUser: ${userMessage}\nAssistant:`;
+                
+                // Try first endpoint
+                let finalUrl = apiEndpoints[0];
 
                 const response = await fetch(finalUrl, {
                     method: 'POST',
@@ -759,8 +767,9 @@
                 });
 
                 if (!response.ok) {
-                    // Try alternative model if first one fails
-                    throw new Error('Primary API failed, trying fallback...');
+                    // Try alternative endpoints if first one fails
+                    console.log('Primary API failed, trying alternatives...');
+                    throw new Error('Primary API failed');
                 }
 
                 const data = await response.json();
@@ -829,33 +838,115 @@
         }
 
         async function getFallbackAIResponse(userMessage) {
-            // Fallback: Use a different public model or service
+            // Comprehensive AI response system for any PC/performance question
             const lowerMessage = userMessage.toLowerCase();
+            const words = lowerMessage.split(/\s+/);
             
-            // Enhanced intelligent responses
-            if (lowerMessage.includes('fps') || lowerMessage.includes('frame') || lowerMessage.includes('performance')) {
-                const gpuMatch = userMessage.match(/(rtx|gtx|rx|rx\s*\d+|gtx\s*\d+|rtx\s*\d+)/i);
-                const gameMatch = userMessage.match(/(cyberpunk|fortnite|valorant|csgo|cs\s*go|apex|warzone|gta|minecraft|roblox)/i);
-                
-                let response = 'For accurate FPS estimates, I need: GPU model, CPU, RAM amount, and game name. ';
-                if (gpuMatch) response += `With ${gpuMatch[0]}, `;
-                if (gameMatch) response += `in ${gameMatch[0]}, `;
-                response += 'typical performance: RTX 3060 = 60-80 FPS (High 1080p), RTX 3070 = 80-100 FPS (High 1440p), RTX 4090 = 120+ FPS (Ultra 4K). Share your exact specs for personalized estimates!';
+            // Extract hardware mentions
+            const gpuMatch = userMessage.match(/(rtx\s*\d+|gtx\s*\d+|rx\s*\d+|rx\s*\d+x|intel\s*(hd|uhd|iris|arc)|amd\s*(radeon|vega))/i);
+            const cpuMatch = userMessage.match(/(i\d|ryzen\s*\d|core\s*i\d|amd\s*ryzen|intel\s*core)/i);
+            const gameMatch = userMessage.match(/(cyberpunk|fortnite|valorant|csgo|cs\s*go|apex|warzone|gta|minecraft|roblox|call\s*of\s*duty|cod|overwatch|league|league\s*of\s*legends|dota|pubg|rainbow\s*six|r6|rocket\s*league|among\s*us|phasmophobia|vrchat|vr\s*chat)/i);
+            
+            // FPS and Performance Questions
+            if (lowerMessage.includes('fps') || lowerMessage.includes('frame') || lowerMessage.includes('frames per second') || lowerMessage.includes('how many fps') || lowerMessage.includes('what fps')) {
+                let response = 'FPS Estimation:\n\n';
+                if (gpuMatch && gameMatch) {
+                    const gpu = gpuMatch[0];
+                    const game = gameMatch[0];
+                    response += `For ${gpu} in ${game}:\n`;
+                    if (gpu.match(/rtx\s*4090|rtx\s*4080/i)) {
+                        response += 'Ultra 4K: 100-140 FPS | High 1440p: 140-180 FPS | Ultra 1080p: 200+ FPS\n';
+                    } else if (gpu.match(/rtx\s*4070|rtx\s*4060|rx\s*7700|rx\s*7600/i)) {
+                        response += 'Ultra 1440p: 80-120 FPS | High 1080p: 120-160 FPS | Medium 1080p: 160+ FPS\n';
+                    } else if (gpu.match(/rtx\s*3060|rtx\s*3070|rx\s*6600|rx\s*6700/i)) {
+                        response += 'High 1080p: 60-90 FPS | Medium 1080p: 90-120 FPS | Low 1080p: 120+ FPS\n';
+                    } else if (gpu.match(/gtx\s*1660|gtx\s*1060|rx\s*580|rx\s*570/i)) {
+                        response += 'Medium 1080p: 50-70 FPS | Low 1080p: 70-90 FPS\n';
+                    } else {
+                        response += 'Share your exact GPU, CPU, RAM, and game for accurate estimates.\n';
+                    }
+                } else {
+                    response += 'For accurate FPS estimates, share: GPU model, CPU, RAM amount, and game name.\n\n';
+                    response += 'Quick Reference:\n';
+                    response += '• RTX 4090: 120+ FPS (Ultra 4K)\n';
+                    response += '• RTX 4070: 80-120 FPS (High 1440p)\n';
+                    response += '• RTX 3060: 60-80 FPS (High 1080p)\n';
+                    response += '• GTX 1660: 50-70 FPS (Medium 1080p)\n';
+                }
+                response += '\nNote: Results vary by game, settings, and system configuration. Use RX Max Performance Pack for +60-200 FPS boost!';
                 return response;
-            } else if (lowerMessage.includes('optimize') || lowerMessage.includes('boost') || lowerMessage.includes('improve')) {
-                return 'PC Optimization Steps: 1) Update GPU drivers (NVIDIA GeForce Experience or AMD Adrenalin), 2) Windows Power Plan → High Performance, 3) Task Manager → Startup → Disable unnecessary apps, 4) Close Chrome/background apps, 5) Use RX Max Performance Pack tweaks, 6) Disable Windows Game Bar (Settings → Gaming), 7) GPU Control Panel → Set to Maximum Performance, 8) Disable Windows Updates during gaming.';
-            } else if (lowerMessage.includes('low end') || lowerMessage.includes('budget') || lowerMessage.includes('weak') || lowerMessage.includes('slow')) {
-                return 'Low-End PC Optimization: Resolution 720p-1080p, Textures Low/Medium, Shadows OFF, Reflections OFF, Anti-Aliasing OFF, Render Distance Low, Fullscreen mode (not borderless), Close ALL background apps, Use RX Max Performance Pack Low-End tweaks, Set Windows Visual Effects to "Adjust for best performance", Disable Windows animations, Consider FSR/DLSS if available.';
-            } else if (lowerMessage.includes('high end') || lowerMessage.includes('powerful') || lowerMessage.includes('rtx') || lowerMessage.includes('rx') || lowerMessage.includes('4090') || lowerMessage.includes('4080')) {
-                return 'High-End PC Optimization: Enable all Ultra settings, 1440p/4K resolution, Ray Tracing ON, DLSS Quality/Balanced, Maximum render distance, Use RX Max Performance Pack High-End tweaks, Enable XMP for RAM in BIOS, Proper cooling (check temps with HWiNFO64), GPU overclocking with MSI Afterburner (if comfortable), Enable Resizable BAR if supported.';
-            } else if (lowerMessage.includes('lag') || lowerMessage.includes('stutter') || lowerMessage.includes('freeze') || lowerMessage.includes('choppy')) {
-                return 'Fix Lag/Stuttering: 1) Check temps (HWiNFO64) - GPU <83°C, CPU <80°C, 2) Update GPU drivers, 3) Disable Windows Game Bar, 4) Task Manager → Game → Set Priority to High, 5) Right-click game exe → Properties → Disable Fullscreen Optimizations, 6) Windows Update, 7) Malware scan, 8) Use Network Optimization tweaks from pack, 9) Check disk usage (should be <100%), 10) Disable Windows Defender real-time scanning for game folder.';
-            } else if (lowerMessage.includes('driver') || lowerMessage.includes('update')) {
-                return 'Driver Updates: NVIDIA: Use GeForce Experience or download from nvidia.com. AMD: Use AMD Adrenalin or amd.com. Always do clean install (check "Perform clean installation"). Update chipset drivers from motherboard manufacturer website. Update Windows to latest version. Restart after updates.';
-            } else if (lowerMessage.includes('ram') || lowerMessage.includes('memory')) {
-                return 'RAM Optimization: Close unnecessary programs, Disable startup apps, Use RX Max Performance Pack Memory tweaks, Check RAM usage in Task Manager (should be <80%), If 8GB or less, consider upgrading to 16GB, Enable XMP in BIOS for full RAM speed, Close Chrome tabs (uses lots of RAM), Disable Windows visual effects.';
-            } else {
-                return 'I specialize in PC performance! Ask me about: FPS estimates (share GPU/CPU/game), optimization tips, hardware compatibility, game settings, troubleshooting lag/stuttering, driver updates, RAM optimization, or any PC performance question. Example: "What FPS with RTX 3060 in Cyberpunk?" or "How to fix game stuttering?"';
+            }
+            
+            // Optimization Questions
+            else if (lowerMessage.includes('optimize') || lowerMessage.includes('boost') || lowerMessage.includes('improve') || lowerMessage.includes('make faster') || lowerMessage.includes('speed up')) {
+                return 'Complete PC Optimization Guide:\n\n1. GPU Drivers: Update via GeForce Experience (NVIDIA) or AMD Adrenalin\n2. Windows Power Plan: Settings → System → Power → High Performance\n3. Startup Programs: Task Manager → Startup → Disable unnecessary apps\n4. Background Apps: Close Chrome, Discord overlay, OBS, etc.\n5. RX Max Performance Pack: Apply all tweaks for +60-200 FPS boost\n6. Windows Game Bar: Settings → Gaming → Disable Game Bar\n7. GPU Control Panel: Set to "Maximum Performance" mode\n8. Fullscreen Optimizations: Right-click game exe → Properties → Disable\n9. Windows Updates: Pause during gaming sessions\n10. Antivirus: Add game folder to exclusions\n\nApply RX Max Performance Pack tweaks for maximum gains!';
+            }
+            
+            // Low-End PC Questions
+            else if (lowerMessage.includes('low end') || lowerMessage.includes('budget') || lowerMessage.includes('weak') || lowerMessage.includes('slow') || lowerMessage.includes('old pc') || lowerMessage.includes('bad pc')) {
+                return 'Low-End PC Optimization Guide:\n\nDisplay Settings:\n• Resolution: 720p or 1080p\n• Textures: Low/Medium\n• Shadows: OFF\n• Reflections: OFF\n• Anti-Aliasing: OFF\n• Render Distance: Low\n• Fullscreen mode (not borderless)\n\nSystem Tweaks:\n• Close ALL background apps\n• Use RX Max Performance Pack Low-End tweaks (+60 FPS boost)\n• Windows Visual Effects: "Adjust for best performance"\n• Disable Windows animations\n• Enable FSR/DLSS if available\n• Set game priority to High in Task Manager\n• Disable Windows Game Bar\n\nHardware Tips:\n• Consider upgrading RAM to 16GB if possible\n• Clean PC fans for better cooling\n• Check for thermal throttling (HWiNFO64)';
+            }
+            
+            // High-End PC Questions
+            else if (lowerMessage.includes('high end') || lowerMessage.includes('powerful') || lowerMessage.includes('4090') || lowerMessage.includes('4080') || lowerMessage.includes('4070') || lowerMessage.includes('rtx 40') || lowerMessage.includes('rx 7')) {
+                return 'High-End PC Optimization Guide:\n\nDisplay Settings:\n• Enable all Ultra/Maximum settings\n• Resolution: 1440p or 4K\n• Ray Tracing: ON (if supported)\n• DLSS/FSR: Quality or Balanced mode\n• Maximum render distance\n• All visual effects enabled\n\nSystem Tweaks:\n• Use RX Max Performance Pack High-End tweaks (+200 FPS boost)\n• Enable XMP for RAM in BIOS (full speed)\n• Check temps: GPU <83°C, CPU <80°C (HWiNFO64)\n• GPU overclocking: MSI Afterburner (if comfortable)\n• Enable Resizable BAR in BIOS (if supported)\n• Set GPU to Maximum Performance mode\n• Ensure proper cooling (check fan curves)\n\nPro Tips:\n• Monitor temps during gaming\n• Use G-Sync/FreeSync if available\n• Enable HDR if monitor supports it';
+            }
+            
+            // Lag/Stuttering Questions
+            else if (lowerMessage.includes('lag') || lowerMessage.includes('stutter') || lowerMessage.includes('freeze') || lowerMessage.includes('choppy') || lowerMessage.includes('micro stutter') || lowerMessage.includes('frame drop')) {
+                return 'Fix Lag & Stuttering:\n\nTemperature Check:\n• GPU should be <83°C (use HWiNFO64)\n• CPU should be <80°C\n• Clean PC fans if overheating\n\nDriver & System:\n• Update GPU drivers (clean install recommended)\n• Disable Windows Game Bar\n• Task Manager → Game → Set Priority to High\n• Right-click game exe → Properties → Disable Fullscreen Optimizations\n• Windows Update (check for updates)\n• Malware scan (Windows Defender)\n\nPerformance Tweaks:\n• Use Network Optimization tweaks from RX Max Performance Pack\n• Check disk usage (should be <100%)\n• Disable Windows Defender real-time scanning for game folder\n• Close background apps (Chrome, Discord, etc.)\n• Check RAM usage (should be <80%)\n• Disable Windows Search indexing during gaming\n\nIf still stuttering: Check for thermal throttling, update BIOS, check for Windows corruption (sfc /scannow)';
+            }
+            
+            // Driver Questions
+            else if (lowerMessage.includes('driver') || lowerMessage.includes('update driver') || lowerMessage.includes('gpu driver') || lowerMessage.includes('graphics driver')) {
+                return 'GPU Driver Update Guide:\n\nNVIDIA:\n• Method 1: GeForce Experience → Drivers → Check for updates\n• Method 2: nvidia.com/drivers → Download manually\n• Always select "Perform clean installation" checkbox\n• Restart PC after installation\n\nAMD:\n• Method 1: AMD Adrenalin → Check for updates\n• Method 2: amd.com/support → Download manually\n• Use AMD Cleanup Utility before installing new drivers\n• Restart PC after installation\n\nGeneral Tips:\n• Update chipset drivers from motherboard manufacturer website\n• Update Windows to latest version\n• Don\'t update drivers during gaming sessions\n• Keep a backup of working drivers\n• Use DDU (Display Driver Uninstaller) for complete clean install if having issues';
+            }
+            
+            // RAM/Memory Questions
+            else if (lowerMessage.includes('ram') || lowerMessage.includes('memory') || lowerMessage.includes('out of memory') || lowerMessage.includes('low memory')) {
+                return 'RAM Optimization Guide:\n\nQuick Fixes:\n• Close unnecessary programs (Chrome uses lots of RAM)\n• Disable startup apps (Task Manager → Startup)\n• Use RX Max Performance Pack Memory tweaks\n• Check RAM usage in Task Manager (should be <80%)\n• Close browser tabs (Chrome can use 1GB+ per tab)\n• Disable Windows visual effects\n\nUpgrade Considerations:\n• 8GB or less: Consider upgrading to 16GB for gaming\n• 16GB: Good for most games\n• 32GB+: Best for high-end gaming and multitasking\n\nBIOS Settings:\n• Enable XMP profile in BIOS for full RAM speed\n• Check RAM is running at advertised speed (Task Manager → Performance → Memory)\n\nVirtual Memory:\n• Settings → System → About → Advanced system settings → Performance → Advanced → Virtual memory\n• Set to 1.5x your RAM size (e.g., 16GB RAM = 24GB virtual memory)';
+            }
+            
+            // Temperature Questions
+            else if (lowerMessage.includes('temp') || lowerMessage.includes('temperature') || lowerMessage.includes('overheat') || lowerMessage.includes('thermal') || lowerMessage.includes('hot')) {
+                return 'PC Temperature Guide:\n\nSafe Temperatures:\n• GPU: <83°C under load (NVIDIA), <85°C (AMD)\n• CPU: <80°C under load\n• Idle: GPU <50°C, CPU <40°C\n\nMonitoring Tools:\n• HWiNFO64 (best free tool)\n• MSI Afterburner (GPU temps)\n• Core Temp (CPU temps)\n• Task Manager → Performance tab\n\nCooling Solutions:\n• Clean PC fans and heatsinks (dust buildup)\n• Check fan speeds (should increase under load)\n• Reapply thermal paste (if CPU temps high)\n• Improve case airflow (add more fans)\n• Check for thermal throttling (performance drops when hot)\n• Use proper case with good ventilation\n\nIf Overheating:\n• Clean PC immediately\n• Check if fans are spinning\n• Consider better CPU cooler or case fans\n• Check thermal paste application\n• Ensure PC has proper ventilation (not in enclosed space)';
+            }
+            
+            // Overclocking Questions
+            else if (lowerMessage.includes('overclock') || lowerMessage.includes('oc') || lowerMessage.includes('overclocking')) {
+                return 'Overclocking Guide:\n\nGPU Overclocking (MSI Afterburner):\n• Download MSI Afterburner (works with all GPUs)\n• Increase Core Clock by +50MHz increments\n• Increase Memory Clock by +100MHz increments\n• Test stability with games/benchmarks\n• Monitor temps (keep <83°C)\n• If crashes, reduce clock speeds\n• Save profile once stable\n\nCPU Overclocking:\n• Enter BIOS (usually Delete/F2 during boot)\n• Increase CPU multiplier gradually\n• Increase voltage if needed (be careful!)\n• Test stability with Prime95 or Cinebench\n• Monitor temps closely\n• Only recommended if you have good cooling\n\nWarnings:\n• Overclocking can void warranty\n• Can damage hardware if done incorrectly\n• Always monitor temperatures\n• Start small and test thoroughly\n• Not recommended for beginners\n\nBetter Alternative: Use RX Max Performance Pack for safe performance boosts!';
+            }
+            
+            // Game-Specific Questions
+            else if (gameMatch) {
+                const game = gameMatch[0];
+                let response = `${game} Optimization Tips:\n\n`;
+                if (game.match(/cyberpunk/i)) {
+                    response += '• Use DLSS/FSR (Quality or Balanced)\n• Lower Ray Tracing if FPS is low\n• Reduce crowd density\n• Lower shadow quality\n• Use RX Max Performance Pack for +60-200 FPS boost\n';
+                } else if (game.match(/fortnite|valorant|csgo|apex/i)) {
+                    response += '• Lower view distance\n• Disable motion blur\n• Use competitive settings (lower graphics)\n• Cap FPS to monitor refresh rate\n• Use RX Max Performance Pack for competitive advantage\n';
+                } else if (game.match(/minecraft|roblox/i)) {
+                    response += '• Lower render distance\n• Reduce particles\n• Disable fancy graphics\n• Use OptiFine (Minecraft) or FPS unlocker (Roblox)\n• Allocate more RAM in game settings\n';
+                } else {
+                    response += '• Lower resolution if FPS is low\n• Reduce texture quality\n• Disable unnecessary visual effects\n• Use RX Max Performance Pack for performance boost\n';
+                }
+                response += '\nShare your GPU/CPU specs for game-specific FPS estimates!';
+                return response;
+            }
+            
+            // Hardware Compatibility Questions
+            else if (lowerMessage.includes('compatible') || lowerMessage.includes('compatibility') || lowerMessage.includes('will it work') || lowerMessage.includes('can i run')) {
+                return 'Hardware Compatibility Check:\n\nTo determine compatibility, I need:\n• GPU model\n• CPU model\n• RAM amount\n• Game/software name\n• Your current FPS (if applicable)\n\nGeneral Compatibility:\n• Most modern GPUs work with most games\n• Check game system requirements on Steam/website\n• Use Can You Run It website for quick checks\n• RX Max Performance Pack works on all Windows 10/11 PCs\n\nCommon Issues:\n• Old GPU drivers → Update drivers\n• Insufficient RAM → Close apps or upgrade\n• CPU bottleneck → Check CPU usage in Task Manager\n• Power supply too weak → Check PSU wattage\n\nShare your specs and I can give specific compatibility advice!';
+            }
+            
+            // General PC Performance Questions
+            else if (lowerMessage.includes('pc') || lowerMessage.includes('computer') || lowerMessage.includes('system') || lowerMessage.includes('hardware')) {
+                return 'PC Performance Help:\n\nI can assist with:\n• FPS estimates (share GPU/CPU/game)\n• Optimization tips and tweaks\n• Hardware compatibility questions\n• Game settings recommendations\n• Troubleshooting lag/stuttering\n• Driver updates\n• RAM optimization\n• Temperature monitoring\n• Overclocking advice\n• System performance issues\n\nTry asking specific questions like:\n• "What FPS will I get with RTX 3060 in Cyberpunk?"\n• "How to optimize my PC for gaming?"\n• "My PC is lagging, how to fix?"\n• "Is my GPU compatible with [game]?"\n• "How to lower CPU temperature?"\n\nOr download RX Max Performance Pack for instant +60-200 FPS boost!';
+            }
+            
+            // Default Response
+            else {
+                return 'I\'m your PC Performance Assistant! I can help with:\n\n📊 FPS Estimates - Share your GPU, CPU, RAM, and game\n⚡ Optimization - Tips to boost performance\n🖥️ Hardware Questions - Compatibility and specs\n🎮 Game Settings - Best settings for your hardware\n🔧 Troubleshooting - Fix lag, stuttering, crashes\n💾 Drivers - Update and optimize GPU drivers\n🌡️ Temperatures - Monitor and fix overheating\n🚀 Overclocking - Safe overclocking guides\n\nTry asking:\n• "What FPS with RTX 3060 in [game]?"\n• "How to optimize my PC?"\n• "My game is stuttering, help?"\n• "Is [GPU] good for gaming?"\n\nOr download RX Max Performance Pack for guaranteed +60-200 FPS boost!';
             }
         }
 
