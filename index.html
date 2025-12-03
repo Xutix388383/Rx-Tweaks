@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RX Tweaks - Free PC Performance Tweaks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            background: #000000;
+            min-height: 100vh;
+            color: #ffffff;
+            cursor: default;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff0000;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.6), 0 0 30px rgba(255, 0, 0, 0.3);
+        }
+
+        .custom-cursor::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #ff0000;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Tech Particles Container */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #ff0000;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.8), 0 0 12px rgba(255, 0, 0, 0.4);
+            animation: floatParticle 20s infinite linear;
+            opacity: 0.5;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translate(100px, -100px) scale(1.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(200px, 200px) scale(1);
+                opacity: 0.3;
+            }
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a0a 0%, #000000 50%, #0a0a0a 100%);
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(255, 0, 0, 0.03) 1px, transparent 0);
+            background-size: 50px 50px;
+        }
+
+        .animated-bg::before,
+        .animated-bg::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.1) 0%, transparent 70%);
+            animation: float 30s infinite ease-in-out;
+        }
+
+        .animated-bg::before {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .animated-bg::after {
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 15s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translate(50px, -50px) scale(1.2);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-30px, 30px) scale(0.8);
+                opacity: 0.2;
+            }
+            75% {
+                transform: translate(30px, 50px) scale(1.1);
+                opacity: 0.4;
+            }
+        }
+
+        /* Navigation Dropdown */
+        nav {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .dropdown-btn {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            border: 2px solid #ff0000;
+            color: #ffffff;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 4px;
+        }
+
+        .dropdown-btn::before {
+            content: '☰';
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .dropdown-btn:hover {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            border-color: rgba(255, 0, 0, 0.8);
+        }
+
+        .dropdown-btn.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6), 0 0 20px rgba(255, 0, 0, 0.8);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            border: 2px solid #ff0000;
+            min-width: 280px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .dropdown-menu::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid #ff0000;
+        }
+
+        .dropdown-menu ul {
+            list-style: none;
+            padding: 10px 0;
+        }
+
+        .dropdown-menu li {
+            border-bottom: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .dropdown-menu li:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 15px 25px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .dropdown-menu a::before {
+            content: '⚡';
+            margin-right: 10px;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-menu a:hover {
+            background: rgba(255, 0, 0, 0.2);
+            padding-left: 35px;
+            color: #ff0000;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+        }
+
+        .dropdown-menu a:hover::before {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #ffffff;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 6rem;
+            margin-bottom: 24px;
+            animation: fadeInUp 1s ease-out;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.5);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 8px;
+            color: #ff0000;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .hero .subtitle {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            animation: fadeInUp 1s ease-out 0.1s both;
+            color: #ffffff;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 48px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+            color: #cccccc;
+            max-width: 800px;
+            line-height: 1.7;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animated Button */
+        .cta-button {
+            padding: 20px 50px;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            color: #ff0000;
+            border: 2px solid #ff0000;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 1s ease-out 0.4s both;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: #ffffff;
+            color: #ffffff;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+        }
+
+        .cta-button:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 120px 50px;
+            background: linear-gradient(180deg, #000000 0%, #0a0a0a 50%, #000000 100%);
+            position: relative;
+        }
+
+        .features::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff0000, transparent);
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 4rem;
+            margin-bottom: 24px;
+            color: #ff0000;
+            animation: fadeIn 1s ease-out;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 5px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .features .subtitle {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 80px;
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            padding: 45px;
+            border-radius: 8px;
+            border: 2px solid #ff0000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInScale 0.8s ease-out;
+            animation-fill-mode: both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .feature-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .feature-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .feature-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.2) rotate(10deg);
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 1));
+        }
+
+        .feature-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 18px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.5);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .feature-card:hover h3 {
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        }
+
+        .feature-card p {
+            color: #cccccc;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Downloads Section */
+        .downloads {
+            padding: 120px 50px;
+            background: linear-gradient(180deg, #000000 0%, #0a0a0a 50%, #000000 100%);
+            position: relative;
+        }
+
+        .downloads::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff0000, transparent);
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        .downloads h2 {
+            text-align: center;
+            font-size: 4rem;
+            margin-bottom: 24px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 5px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .downloads .subtitle {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 80px;
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .downloads-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .download-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            padding: 60px;
+            border-radius: 8px;
+            border: 2px solid #ff0000;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideInLeft 0.8s ease-out;
+            animation-fill-mode: both;
+            position: relative;
+            overflow: hidden;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .download-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 8px 35px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .download-card h3 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.5);
+            line-height: 1.3;
+        }
+
+        .download-card:hover h3 {
+            color: #ffffff;
+        }
+
+        .download-card p {
+            color: #cccccc;
+            margin-bottom: 35px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .download-btn {
+            padding: 18px 50px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            color: #ff0000;
+            border: 2px solid #ff0000;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 1.1rem;
+            width: 100%;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #ffffff;
+            border-color: #ffffff;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 18px;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 10px rgba(255, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Footer */
+        footer {
+            background: #000000;
+            color: #ff0000;
+            padding: 60px 50px;
+            text-align: center;
+            border-top: 2px solid #ff0000;
+            box-shadow: 0 -5px 25px rgba(255, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        footer p {
+            font-size: 1.2rem;
+            animation: pulse 2s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.5);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Scroll Animation */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3.5rem;
+                letter-spacing: 4px;
+            }
+
+            .hero .subtitle {
+                font-size: 1.5rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            nav {
+                top: 20px;
+                right: 20px;
+            }
+
+            .dropdown-btn {
+                padding: 14px 24px;
+                font-size: 14px;
+            }
+
+            .dropdown-menu {
+                min-width: 250px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .download-card {
+                padding: 30px;
+            }
+
+            .features h2,
+            .downloads h2 {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 0.5s ease-out 2s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .loader-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #ff0000;
+            margin-bottom: 20px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 0, 0, 0.3);
+            border-top-color: #ff0000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+
+    <!-- Tech Particles Container -->
+    <div class="particles-container" id="particlesContainer" style="left: 32px; top: 1px;"></div>
+
+    <!-- Loading Screen -->
+    <div class="loader">
+        <div class="loader-text">RX TWEAKS</div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Navigation Dropdown -->
+    <nav>
+        <button class="dropdown-btn" id="dropdownBtn">Menu</button>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#downloads">Downloads</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1>RX TWEAKS</h1>
+        <div class="subtitle">FREE PC PERFORMANCE TWEAKS</div>
+        <p>Home base of the best free tweaks folder for download. 100% free PC optimization tools for maximum performance. Works on integrated graphics or dedicated GPUs. Optimized for low-end to high-end systems.</p>
+        <button class="cta-button">Browse Tweaks</button>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features scroll-reveal" id="features">
+        <h2>WHY RX TWEAKS?</h2>
+        <div class="subtitle">100% Free • Safe • Effective</div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Maximum Performance</h3>
+                <p>Unlock your PC's full potential with our optimized tweaks. Boost FPS, reduce input lag, and improve overall system responsiveness.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3>All PC Types</h3>
+                <p>Compatible with integrated graphics and dedicated GPUs. Works on low-end to high-end systems. Universal optimization solutions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>100% Free & Safe</h3>
+                <p>All tweaks are completely free with no hidden costs. Tested and verified safe. No malware, no bloatware, just pure performance.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Downloads Section -->
+    <section class="downloads scroll-reveal" id="downloads">
+        <h2>FREE DOWNLOAD</h2>
+        <div class="subtitle">RX Max Performance Pack • All-in-One Solution</div>
+        <div class="downloads-grid">
+            <div class="download-card">
+                <span class="badge">COMPLETE PACK</span>
+                <h3>RX Max Performance Pack</h3>
+                <p>Complete folder containing all the best free PC performance tweaks. Includes GPU optimization, CPU tweaks, system optimization, network fixes, memory optimization, and more. Works on integrated graphics or dedicated GPUs. Optimized for low-end to high-end systems. 100% free and safe.</p>
+                <a href="download.html" class="download-btn" id="downloadLink">Download from MEGA</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <p>© 2025 RX Tweaks. All rights reserved. | 100% Free PC Performance Tweaks</p>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.custom-cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.1;
+            cursorY += (mouseY - cursorY) * 0.1;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Create Tech Particles
+        const particlesContainer = document.getElementById('particlesContainer');
+        const particleCount = 30;
+
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Initialize particles
+        for (let i = 0; i < particleCount; i++) {
+            createParticle();
+        }
+
+        // Make particles follow mouse
+        let mouseFollowDelay = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseFollowDelay++;
+            if (mouseFollowDelay % 5 === 0) {
+                const particles = document.querySelectorAll('.particle');
+                particles.forEach((particle, index) => {
+                    setTimeout(() => {
+                        const rect = particle.getBoundingClientRect();
+                        const particleX = rect.left + rect.width / 2;
+                        const particleY = rect.top + rect.height / 2;
+                        const dx = e.clientX - particleX;
+                        const dy = e.clientY - particleY;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 200) {
+                            const moveX = (dx / distance) * 1;
+                            const moveY = (dy / distance) * 1;
+                            const currentTransform = particle.style.transform || 'translate(0, 0)';
+                            particle.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                            particle.style.opacity = '1';
+                        } else {
+                            particle.style.opacity = '0.6';
+                        }
+                    }, index * 20);
+                });
+            }
+        });
+
+        // Dropdown Menu
+        const dropdownBtn = document.getElementById('dropdownBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        dropdownBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownBtn.classList.toggle('active');
+            dropdownMenu.classList.toggle('active');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownBtn.classList.remove('active');
+                dropdownMenu.classList.remove('active');
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.dropdown-menu a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    dropdownBtn.classList.remove('active');
+                    dropdownMenu.classList.remove('active');
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Scroll reveal animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // CTA Button scrolls to downloads
+        document.querySelector('.cta-button').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('downloads').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+    </script>
+</body>
+</html>

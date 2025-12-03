@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RX Max Performance Pack - Download | RX Tweaks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            background: #000000;
+            min-height: 100vh;
+            color: #ffffff;
+            cursor: default;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff0000;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.6), 0 0 30px rgba(255, 0, 0, 0.3);
+        }
+
+        .custom-cursor::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #ff0000;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Tech Particles Container */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #ff0000;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.8), 0 0 12px rgba(255, 0, 0, 0.4);
+            animation: floatParticle 20s infinite linear;
+            opacity: 0.5;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(100px, -100px) scale(1.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(200px, 200px) scale(1);
+                opacity: 0.3;
+            }
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a0a 0%, #000000 50%, #0a0a0a 100%);
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(255, 0, 0, 0.03) 1px, transparent 0);
+            background-size: 50px 50px;
+        }
+
+        .animated-bg::before,
+        .animated-bg::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.1) 0%, transparent 70%);
+            animation: float 30s infinite ease-in-out;
+        }
+
+        .animated-bg::before {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .animated-bg::after {
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 15s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translate(50px, -50px) scale(1.2);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-30px, 30px) scale(0.8);
+                opacity: 0.2;
+            }
+            75% {
+                transform: translate(30px, 50px) scale(1.1);
+                opacity: 0.4;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            border: 2px solid #ff0000;
+            color: #ffffff;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            border-color: rgba(255, 0, 0, 0.8);
+        }
+
+        /* Header Section */
+        .header {
+            padding: 120px 50px 80px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 5px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .header .subtitle {
+            font-size: 1.8rem;
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        /* Description Section */
+        .description {
+            padding: 80px 50px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .description-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            padding: 50px;
+            border-radius: 8px;
+            border: 2px solid #ff0000;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .description-card h2 {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+        }
+
+        .description-card p {
+            color: #cccccc;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .description-card ul {
+            list-style: none;
+            padding-left: 0;
+            margin: 25px 0;
+        }
+
+        .description-card li {
+            color: #cccccc;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .description-card li::before {
+            content: '⚡';
+            position: absolute;
+            left: 0;
+            color: #ff0000;
+            font-size: 1.2rem;
+        }
+
+        /* AI Chat Section */
+        .ai-section {
+            padding: 80px 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .ai-section h2 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 3px;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .ai-chat-container {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            border: 2px solid #ff0000;
+            border-radius: 8px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 0, 0, 0.3);
+            overflow: hidden;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            padding: 20px;
+            border-bottom: 2px solid #ff0000;
+            text-align: center;
+        }
+
+        .chat-header h3 {
+            font-size: 1.5rem;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #ff0000;
+            border-radius: 4px;
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #ffffff;
+            align-self: flex-end;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .message.ai {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            color: #cccccc;
+            align-self: flex-start;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .message-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 2px solid #ff0000;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            background: #0a0a0a;
+            border: 2px solid #ff0000;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #ffffff;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .chat-send-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            border: 2px solid #ff0000;
+            color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.6);
+            border-color: #ffffff;
+        }
+
+        .chat-send-btn:active {
+            transform: translateY(0);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Download Section */
+        .download-section {
+            padding: 80px 50px;
+            text-align: center;
+        }
+
+        .download-section h2 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+            letter-spacing: 3px;
+            font-weight: 900;
+        }
+
+        .download-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            padding: 60px;
+            border-radius: 8px;
+            border: 2px solid #ff0000;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 0, 0, 0.3);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .download-btn {
+            padding: 20px 60px;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #ffffff;
+            border: 2px solid #ff0000;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border-color: #ffffff;
+        }
+
+        /* Footer */
+        footer {
+            background: #000000;
+            color: #ff0000;
+            padding: 60px 50px;
+            text-align: center;
+            border-top: 2px solid #ff0000;
+            box-shadow: 0 -5px 25px rgba(255, 0, 0, 0.3);
+        }
+
+        footer p {
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .description-card,
+            .ai-chat-container {
+                padding: 30px;
+            }
+
+            .ai-chat-container {
+                height: 500px;
+            }
+
+            nav {
+                top: 20px;
+                right: 20px;
+            }
+
+            .nav-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+
+    <!-- Tech Particles Container -->
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="nav-btn">← Back to Home</a>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>RX MAX PERFORMANCE PACK</h1>
+        <div class="subtitle">Complete PC Optimization Suite</div>
+    </section>
+
+    <!-- Description Section -->
+    <section class="description">
+        <div class="description-card">
+            <h2>What's Included</h2>
+            <p>The RX Max Performance Pack is a comprehensive collection of free PC optimization tools designed to maximize your system's performance. This all-in-one package includes everything you need to boost FPS, reduce latency, and optimize your PC for gaming and productivity.</p>
+            
+            <ul>
+                <li>GPU Optimization Tools - Works with NVIDIA, AMD, and Intel graphics</li>
+                <li>CPU Performance Tweaks - Unlock full processor potential</li>
+                <li>System Optimization Scripts - Windows performance enhancements</li>
+                <li>Network Latency Fixes - Reduce ping and improve connection stability</li>
+                <li>Memory Optimization - Free up RAM and improve multitasking</li>
+                <li>Low-End PC Boost - Specialized tweaks for budget systems</li>
+                <li>High-End Optimization - Maximize performance on powerful rigs</li>
+                <li>Integrated Graphics Support - Optimize systems without dedicated GPUs</li>
+            </ul>
+
+            <p><strong>Compatibility:</strong> Windows 10/11 | All PC Types | 100% Free | No Malware</p>
+        </div>
+    </section>
+
+    <!-- AI Chat Section -->
+    <section class="ai-section">
+        <h2>AI PC CHECKER</h2>
+        <div class="ai-chat-container">
+            <div class="chat-header">
+                <h3>Ask AI About Your PC Performance</h3>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="message-text">👋 Hello! I'm your AI PC Performance Assistant. Ask me anything about PC performance, FPS estimates, game settings, hardware compatibility, or optimization tips!</div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <form class="chat-input-form" id="chatForm">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask: 'What FPS will I get with RTX 3060 on Cyberpunk?' or 'How to optimize my PC for gaming?'" required>
+                    <button type="submit" class="chat-send-btn">Send</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="download-section">
+        <h2>DOWNLOAD NOW</h2>
+        <div class="download-card">
+            <p style="font-size: 1.2rem; color: #cccccc; margin-bottom: 30px;">Ready to boost your PC performance? Download the complete RX Max Performance Pack absolutely free!</p>
+            <a href="https://cdn.discordapp.com/attachments/1416094740193083421/1445843775573196861/ethan_tweaks.zip.mp4?ex=6931d272&is=693080f2&hm=c87ebecc8e173740a11e9525cbec9f01aa4a7c9cd8d63e57176bf5173e3acc02&" class="download-btn" id="megaDownloadLink" target="_blank">Download RX Max Performance Pack</a>
+            <p style="margin-top: 20px; color: #888; font-size: 0.9rem;">File Size: 54MB | Updated: 2025</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 RX Tweaks. All rights reserved. | 100% Free PC Performance Tweaks</p>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.custom-cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.1;
+            cursorY += (mouseY - cursorY) * 0.1;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Create Tech Particles
+        const particlesContainer = document.getElementById('particlesContainer');
+        const particleCount = 30;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // AI Chat Functionality
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatSendBtn = document.querySelector('.chat-send-btn');
+        
+        let conversationHistory = [
+            {
+                role: "system",
+                content: "You are an expert PC performance assistant. Help users with FPS estimates, game settings, hardware compatibility, PC optimization, and performance troubleshooting. Be concise, technical, and helpful. Focus on gaming performance, GPU/CPU optimization, and system tweaks."
+            }
+        ];
+
+        function addMessage(text, isUser, isLoading = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            if (isLoading) {
+                messageDiv.innerHTML = `<div class="message-text">🤖 Thinking...</div>`;
+                messageDiv.id = 'loading-message';
+            } else {
+                messageDiv.innerHTML = `<div class="message-text">${text}</div>`;
+            }
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        function removeLoadingMessage() {
+            const loadingMsg = document.getElementById('loading-message');
+            if (loadingMsg) {
+                loadingMsg.remove();
+            }
+        }
+
+        async function getAIResponse(userMessage) {
+            try {
+                // Add user message to history
+                conversationHistory.push({
+                    role: "user",
+                    content: userMessage
+                });
+
+                // Build context from conversation history
+                const context = conversationHistory.slice(-6).map(msg => {
+                    if (msg.role === 'user') return `User: ${msg.content}`;
+                    if (msg.role === 'assistant') return `Assistant: ${msg.content}`;
+                    return msg.content;
+                }).join('\n');
+
+                // Use Hugging Face Inference API with a public model
+                // Using a smaller, faster model that's more reliable
+                const API_URL = 'https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium';
+                
+                // Alternative: Use a CORS proxy if direct API fails
+                const useProxy = false; // Set to true if CORS issues occur
+                const proxyUrl = 'https://corsproxy.io/?';
+                const finalUrl = useProxy ? proxyUrl + encodeURIComponent(API_URL) : API_URL;
+
+                // Format prompt for the model
+                const prompt = `PC Performance Expert Chat:\n${context}\nAssistant:`;
+
+                const response = await fetch(finalUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        inputs: prompt,
+                        parameters: {
+                            max_new_tokens: 250,
+                            temperature: 0.7,
+                            top_p: 0.9,
+                            return_full_text: false
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    // Try alternative model if first one fails
+                    throw new Error('Primary API failed, trying fallback...');
+                }
+
+                const data = await response.json();
+                
+                // Extract the generated text
+                let aiResponse = '';
+                if (Array.isArray(data) && data[0]?.generated_text) {
+                    aiResponse = data[0].generated_text.trim();
+                } else if (data.generated_text) {
+                    aiResponse = data.generated_text.trim();
+                } else if (data[0]?.generated_text) {
+                    aiResponse = data[0].generated_text.trim();
+                } else {
+                    throw new Error('Unexpected response format');
+                }
+
+                // Clean up the response
+                aiResponse = aiResponse.replace(/User:|Assistant:/g, '').trim();
+                if (aiResponse.length === 0) {
+                    throw new Error('Empty response');
+                }
+                
+                // Add AI response to history
+                conversationHistory.push({
+                    role: "assistant",
+                    content: aiResponse
+                });
+
+                // Keep conversation history manageable
+                if (conversationHistory.length > 20) {
+                    conversationHistory = [
+                        conversationHistory[0], // Keep system message
+                        ...conversationHistory.slice(-18) // Keep last 18 messages
+                    ];
+                }
+
+                return aiResponse;
+
+            } catch (error) {
+                console.error('AI API Error:', error);
+                
+                // Try fallback to alternative API endpoint
+                try {
+                    return await getFallbackAIResponse(userMessage);
+                } catch (fallbackError) {
+                    console.error('Fallback also failed:', fallbackError);
+                    
+                    // Final fallback to intelligent responses based on keywords
+                    const lowerMessage = userMessage.toLowerCase();
+                    
+                    if (lowerMessage.includes('fps') || lowerMessage.includes('frame') || lowerMessage.includes('performance')) {
+                        return 'To estimate FPS, I need your GPU model, CPU, RAM amount, and the game name. For example: "RTX 3060, Ryzen 5 5600X, 16GB RAM in Cyberpunk 2077" would typically get 60-70 FPS on High settings at 1080p. Share your specs for a more accurate estimate!';
+                    } else if (lowerMessage.includes('optimize') || lowerMessage.includes('boost') || lowerMessage.includes('improve')) {
+                        return 'PC Optimization Tips: 1) Update GPU drivers (NVIDIA/AMD), 2) Set Windows Power Plan to High Performance, 3) Disable unnecessary startup programs (Task Manager), 4) Close background apps, 5) Use the RX Max Performance Pack tweaks, 6) Disable Windows Game Mode if causing issues, 7) Set GPU to prefer maximum performance in control panel.';
+                    } else if (lowerMessage.includes('low end') || lowerMessage.includes('budget') || lowerMessage.includes('weak') || lowerMessage.includes('slow')) {
+                        return 'Low-End PC Optimization: Use 720p-1080p resolution, set textures to Low/Medium, disable shadows and reflections, lower render distance, turn off anti-aliasing, use Fullscreen mode (not borderless), close all background apps, apply the Low-End PC Boost tweaks from RX Max Performance Pack, and consider overclocking if safe.';
+                    } else if (lowerMessage.includes('high end') || lowerMessage.includes('powerful') || lowerMessage.includes('rtx') || lowerMessage.includes('rx') || lowerMessage.includes('4090') || lowerMessage.includes('4080')) {
+                        return 'High-End PC Tips: Enable all graphics settings, use 1440p or 4K resolution, enable ray tracing/DLSS if supported, maximize render distance, use the High-End Optimization tweaks from the pack, ensure proper cooling, enable XMP for RAM, and consider GPU overclocking with MSI Afterburner.';
+                    } else if (lowerMessage.includes('lag') || lowerMessage.includes('stutter') || lowerMessage.includes('freeze')) {
+                        return 'To fix lag/stuttering: 1) Check GPU/CPU temperatures (use HWiNFO64), 2) Update drivers, 3) Disable Windows Game Bar, 4) Set game to High Priority in Task Manager, 5) Disable Fullscreen Optimizations (right-click game exe), 6) Check for Windows updates, 7) Scan for malware, 8) Use the network optimization tweaks from the pack.';
+                    } else {
+                        return 'I can help with: FPS estimates (share your GPU/CPU/game), optimization tips, hardware compatibility, game settings recommendations, troubleshooting lag/stuttering, and performance tweaks. Try asking: "What FPS will I get with RTX 3060 in [game]?" or "How to optimize my PC for gaming?"';
+                    }
+                }
+            }
+        }
+
+        async function getFallbackAIResponse(userMessage) {
+            // Fallback: Use a different public model or service
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // Enhanced intelligent responses
+            if (lowerMessage.includes('fps') || lowerMessage.includes('frame') || lowerMessage.includes('performance')) {
+                const gpuMatch = userMessage.match(/(rtx|gtx|rx|rx\s*\d+|gtx\s*\d+|rtx\s*\d+)/i);
+                const gameMatch = userMessage.match(/(cyberpunk|fortnite|valorant|csgo|cs\s*go|apex|warzone|gta|minecraft|roblox)/i);
+                
+                let response = 'For accurate FPS estimates, I need: GPU model, CPU, RAM amount, and game name. ';
+                if (gpuMatch) response += `With ${gpuMatch[0]}, `;
+                if (gameMatch) response += `in ${gameMatch[0]}, `;
+                response += 'typical performance: RTX 3060 = 60-80 FPS (High 1080p), RTX 3070 = 80-100 FPS (High 1440p), RTX 4090 = 120+ FPS (Ultra 4K). Share your exact specs for personalized estimates!';
+                return response;
+            } else if (lowerMessage.includes('optimize') || lowerMessage.includes('boost') || lowerMessage.includes('improve')) {
+                return 'PC Optimization Steps: 1) Update GPU drivers (NVIDIA GeForce Experience or AMD Adrenalin), 2) Windows Power Plan → High Performance, 3) Task Manager → Startup → Disable unnecessary apps, 4) Close Chrome/background apps, 5) Use RX Max Performance Pack tweaks, 6) Disable Windows Game Bar (Settings → Gaming), 7) GPU Control Panel → Set to Maximum Performance, 8) Disable Windows Updates during gaming.';
+            } else if (lowerMessage.includes('low end') || lowerMessage.includes('budget') || lowerMessage.includes('weak') || lowerMessage.includes('slow')) {
+                return 'Low-End PC Optimization: Resolution 720p-1080p, Textures Low/Medium, Shadows OFF, Reflections OFF, Anti-Aliasing OFF, Render Distance Low, Fullscreen mode (not borderless), Close ALL background apps, Use RX Max Performance Pack Low-End tweaks, Set Windows Visual Effects to "Adjust for best performance", Disable Windows animations, Consider FSR/DLSS if available.';
+            } else if (lowerMessage.includes('high end') || lowerMessage.includes('powerful') || lowerMessage.includes('rtx') || lowerMessage.includes('rx') || lowerMessage.includes('4090') || lowerMessage.includes('4080')) {
+                return 'High-End PC Optimization: Enable all Ultra settings, 1440p/4K resolution, Ray Tracing ON, DLSS Quality/Balanced, Maximum render distance, Use RX Max Performance Pack High-End tweaks, Enable XMP for RAM in BIOS, Proper cooling (check temps with HWiNFO64), GPU overclocking with MSI Afterburner (if comfortable), Enable Resizable BAR if supported.';
+            } else if (lowerMessage.includes('lag') || lowerMessage.includes('stutter') || lowerMessage.includes('freeze') || lowerMessage.includes('choppy')) {
+                return 'Fix Lag/Stuttering: 1) Check temps (HWiNFO64) - GPU <83°C, CPU <80°C, 2) Update GPU drivers, 3) Disable Windows Game Bar, 4) Task Manager → Game → Set Priority to High, 5) Right-click game exe → Properties → Disable Fullscreen Optimizations, 6) Windows Update, 7) Malware scan, 8) Use Network Optimization tweaks from pack, 9) Check disk usage (should be <100%), 10) Disable Windows Defender real-time scanning for game folder.';
+            } else if (lowerMessage.includes('driver') || lowerMessage.includes('update')) {
+                return 'Driver Updates: NVIDIA: Use GeForce Experience or download from nvidia.com. AMD: Use AMD Adrenalin or amd.com. Always do clean install (check "Perform clean installation"). Update chipset drivers from motherboard manufacturer website. Update Windows to latest version. Restart after updates.';
+            } else if (lowerMessage.includes('ram') || lowerMessage.includes('memory')) {
+                return 'RAM Optimization: Close unnecessary programs, Disable startup apps, Use RX Max Performance Pack Memory tweaks, Check RAM usage in Task Manager (should be <80%), If 8GB or less, consider upgrading to 16GB, Enable XMP in BIOS for full RAM speed, Close Chrome tabs (uses lots of RAM), Disable Windows visual effects.';
+            } else {
+                return 'I specialize in PC performance! Ask me about: FPS estimates (share GPU/CPU/game), optimization tips, hardware compatibility, game settings, troubleshooting lag/stuttering, driver updates, RAM optimization, or any PC performance question. Example: "What FPS with RTX 3060 in Cyberpunk?" or "How to fix game stuttering?"';
+            }
+        }
+
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const userMessage = chatInput.value.trim();
+            
+            if (!userMessage) return;
+
+            // Disable input while processing
+            chatInput.disabled = true;
+            chatSendBtn.disabled = true;
+            chatSendBtn.textContent = 'Sending...';
+
+            // Add user message
+            addMessage(userMessage, true);
+            chatInput.value = '';
+
+            // Show loading message
+            addMessage('', false, true);
+
+            try {
+                // Get AI response
+                const aiResponse = await getAIResponse(userMessage);
+                
+                // Remove loading message
+                removeLoadingMessage();
+                
+                // Add AI response
+                addMessage(aiResponse, false);
+            } catch (error) {
+                removeLoadingMessage();
+                addMessage('Sorry, I encountered an error. Please try again or rephrase your question.', false);
+            } finally {
+                // Re-enable input
+                chatInput.disabled = false;
+                chatSendBtn.disabled = false;
+                chatSendBtn.textContent = 'Send';
+                chatInput.focus();
+            }
+        });
+
+        // Download Link - Discord channel link
+        const megaLink = document.getElementById('megaDownloadLink');
+        // Link opens in new tab automatically via target="_blank"
+    </script>
+</body>
+</html>
+
